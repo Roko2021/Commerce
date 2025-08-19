@@ -1,0 +1,72 @@
+{% extends "auctions/layout.html" %} {% block body %}
+<div class="container">
+    {% if message %} {% if update %}
+    <div class="alert alert-success" role="alert">
+        {{message}}
+    </div>
+    {% else %}
+    <div class="alert alert-danger" role="alert">
+        {{message}}
+    </div>
+    {% endif %} {% endif %}
+</div>
+
+{% if not listing.isActive and user == listing.price.user%}
+<div class="alert alert-success" role="alert">
+    Congratulation! You won the Auction.
+</div>
+{% endif %}
+
+<div class="row mx-3">
+    {% if user.is_authenticated and listing.isActive %} {% if isOwner %}
+    <form action="{% url 'CloseAuction' id=listing.id%}" method="POST" class="mx-3">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger">Close Auction</button>
+    </form>
+    {% endif %} {% if isListingInWatchlist %}
+    <form action="{% url 'removeWatchList' id=listing.id%}" method="POST">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger">Remove From WatchList</button>
+    </form>
+    {% else %} {% csrf_token %}
+    <button type="submit" class="btn btn-success">Add To WatchList/button>
+    {% endif %} {% endif %}
+</div>
+<h1>Pokemon: {{ listing.title }}</h1>
+<img src="{{ listing.imageUrl }}" alt="{{listing.title}}" height="400px">
+<p>{{listing.descripyion}}</p>
+<p>owner: {{listing.owner}}</p>
+<h6>${{listing.price.bid}}</h6>
+
+{% if user.isauthenticated %}
+<form action="{% url 'addBid' id=listing.id %}" method="POST">
+    {% csrf_token %}
+    <div class="form-group">
+        <label for="price">Add Bid</label>
+        <input type="text" min="0" name="newBid" placeholder="Add New Bid">
+        <button type="submit" class="btn btn-primary">Add</button>
+</div>
+
+{% endif %}
+
+<h2>Comments</h2>
+<br> {% if user.isauthenticated %}
+<form action="{% url 'addComment' id=listing.id %}" method="POST">
+    {% csrf_token %}
+    <div class="form-group">
+        <label for="price">Add Comment</label>
+        <input type="text" name="newComment" placeholder="Add New Comment">
+        <button type="submit" class="btn btn-warning">Add</button>
+    </div>
+
+</form>
+{% endif %}
+<br>
+<ul class="list-group">
+    {% for comment in allCmments%}
+    <li class="list-group-item">{{ comment.message}}</li>
+    <br>
+    <p>Posted by <strong>{{ comment.auther }}</strong></p>
+    {% endfor %}
+</ul>
+{% endblock %}
